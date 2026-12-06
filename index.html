@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIERI | La fuerza de convertirte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: '#38371b',        // Color principal: Verde oliva oscuro
+                        'forest-dark': '#342f20', // Hover principal / oscuro profundo
+                        'olive-mid': '#776f3f',   // Verde musgo medio (secundario)
+                        lime: '#d2ba9c',          // Acento cálido arena
+                        'lime-hover': '#c4a987',  // Hover del acento arena
+                        cream: '#f6f2eb',         // Fondo claro cálido
+                        charcoal: '#342f20'       // Texto oscuro y contraste profundo
+                    },
+                    fontFamily: {
+                        heading: ['Montserrat', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-lime selection:text-charcoal">
+
+    <!-- CONTENEDOR DE NOTIFICACIONES (TOASTS) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="sticky top-0 z-40 bg-forest/95 backdrop-blur-md text-cream border-b border-cream/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center">
+                <img src="Logo-blanco.png" alt="FIERI - La fuerza de convertirte" width="180">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-xs font-heading font-bold uppercase tracking-wider">
+                <a href="index.html" class="text-lime border-b-2 border-lime pb-1">Inicio</a>
+                <a href="agenda.html" class="text-cream/80 hover:text-lime transition-colors">Agenda & Clases</a>
+                <a href="#staff" class="text-cream/80 hover:text-lime transition-colors">Especialistas</a>
+                <a href="#planes" class="text-cream/80 hover:text-lime transition-colors">Membresías</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <!-- Estado sin sesión -->
+                <div id="header-logged-out" class="flex items-center gap-2">
+                    <button type="button" onclick="openAuthModal('member', 'login')" class="hidden sm:inline-block px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-cream hover:bg-cream/10 transition-colors cursor-pointer">
+                        Ingresar
+                    </button>
+                    <button type="button" onclick="openAuthModal('member', 'register')" class="px-4 py-2.5 rounded-xl bg-lime hover:bg-lime-hover text-charcoal font-heading font-extrabold text-xs shadow-md transition-all cursor-pointer">
+                        Afiliarme
+                    </button>
+                </div>
+
+                <!-- Estado con sesión activa -->
+                <div id="header-logged-in" class="hidden items-center gap-2.5">
+                    <button type="button" onclick="handleActiveBadgeClick()" class="flex items-center gap-2.5 bg-cream/10 hover:bg-cream/15 px-3.5 py-2 rounded-xl border border-cream/15 transition-all cursor-pointer">
+                        <div class="text-left">
+                            <p id="header-user-name" class="font-heading font-bold text-xs text-cream leading-tight">Usuario</p>
+                            <p id="header-user-role" class="text-[10px] text-lime font-semibold">Socio Afiliado</p>
+                        </div>
+                        <span id="nav-badge-count" class="hidden px-2 py-0.5 rounded-full bg-lime text-charcoal font-heading font-black text-[10px]">0</span>
+                    </button>
+                    <button type="button" onclick="logoutSession()" title="Cerrar Sesión" class="p-2.5 rounded-xl bg-cream/10 hover:bg-red-500/20 text-cream hover:text-red-200 transition-colors cursor-pointer text-xs font-bold">
+                        Salir
+                    </button>
+                </div>
+
+                <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-cream/10 text-cream">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-forest-dark border-t border-cream/10 px-4 py-4 space-y-2 text-xs font-heading font-bold uppercase">
+            <a href="index.html" class="block py-2 text-lime">Inicio</a>
+            <a href="agenda.html" class="block py-2 text-cream/80">Agenda & Clases</a>
+            <a href="#staff" class="block py-2 text-cream/80">Especialistas</a>
+            <a href="#planes" class="block py-2 text-cream/80">Membresías</a>
+            <button type="button" onclick="openBookingsDrawer()" class="w-full text-left py-2 text-lime flex items-center justify-between">
+                <span>Mis Reservas</span>
+                <span id="mobile-badge-count" class="hidden px-2 py-0.5 rounded-full bg-lime text-charcoal text-[10px]">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="bg-forest text-cream relative overflow-hidden">
+        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#d2ba9c 1px, transparent 1px); background-size: 28px 28px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-olive-mid/40 border border-lime/30 text-lime font-heading font-bold text-xs uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-lime"></span> La fuerza de convertirte
+                </span>
+                <h1 class="font-heading font-black text-4xl sm:text-5xl lg:text-6xl leading-tight tracking-tight">
+                    Fuerza consciente, movimiento real y <span class="text-lime">nutrición sostenible.</span>
+                </h1>
+                <p class="text-cream/80 text-base sm:text-lg max-w-2xl leading-relaxed">
+                   Entrenamiento funcional y pesas semipersonalizado, movilidad y acompañamiento nutricional diseñado para tu cuerpo y tu ritmo de vida.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="agenda.html" class="px-7 py-4 rounded-2xl bg-lime hover:bg-lime-hover text-charcoal font-heading font-extrabold text-sm shadow-lg transition-all">
+                        Explorá horarios & reservá →
+                    </a>
+                    <button type="button" onclick="openAuthModal('member', 'register')" class="px-7 py-4 rounded-2xl bg-olive-mid/40 hover:bg-olive-mid/60 border border-cream/20 text-cream font-heading font-bold text-sm transition-all cursor-pointer">
+                        Creá tu afiliación
+                    </button>
+                </div>
+            </div>
+
+            <!-- Credencial Digital Dinámica -->
+            <div class="lg:col-span-5">
+                <div class="bg-forest-dark border border-lime/30 rounded-3xl p-7 shadow-2xl relative overflow-hidden">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-cream/10">
+                        <span class="font-heading font-black text-sm tracking-widest text-lime">FIERI CLUB</span>
+                        <span id="hero-card-id" class="px-3 py-1 rounded-lg bg-olive-mid/40 text-cream font-heading font-bold text-xs">PASE DIGITAL</span>
+                    </div>
+                    <div id="hero-card-content"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STAFF / ESPECIALISTAS -->
+    <section id="staff" class="py-20 bg-white border-y border-charcoal/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                    <span class="font-heading font-bold text-xs uppercase tracking-widest text-olive-mid">Nuestro equipo</span>
+                    <h2 class="font-heading font-black text-3xl sm:text-4xl text-charcoal mt-1">Especialistas que te acompañan</h2>
+                </div>
+                <a href="portal-staff.html" class="text-xs font-heading font-bold text-forest hover:text-olive-mid underline">
+                    Acceso portal de entrenadores →
+                </a>
+            </div>
+            <div id="trainers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7"></div>
+        </div>
+    </section>
+
+    <!-- MEMBRESÍAS / PLANES (DINÁMICO DESDE ADMIN) -->
+    <section id="planes" class="py-20 bg-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="font-heading font-bold text-xs uppercase tracking-widest text-olive-mid">Membresías flexibles</span>
+                <h2 class="font-heading font-black text-3xl sm:text-4xl text-charcoal mt-1">Elegí tu ritmo de entrenamiento</h2>
+                <p class="text-sm text-charcoal/70 mt-3">Todos los planes incluyen acceso a nuestra plataforma de reservas en línea y seguimiento mensual.</p>
+            </div>
+
+            <div id="plans-grid" class="space-y-16"></div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-forest-dark text-cream/75 py-12 border-t border-cream/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-6 text-xs">
+            <div class="flex items-center gap-4">
+                <img src="Logo-blanco.png" alt="FIERI" width="180">
+                <p>Lunes a Viernes • 06:00 AM – 08:00 PM</p>
+                <p>Sábados • 8:00 AM - 10:00 AM</p>
+            </div>
+            <div class="flex flex-wrap gap-5 font-heading font-bold">
+                <a href="agenda.html" class="hover:text-lime">Agenda</a>
+                <a href="portal-staff.html" class="hover:text-lime">Portal Staff</a>
+                <a href="admin.html" class="hover:text-lime">Administración</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

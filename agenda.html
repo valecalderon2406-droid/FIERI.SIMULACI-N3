@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda & Clases | FIERI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: '#38371b',
+                        'forest-dark': '#342f20',
+                        'olive-mid': '#776f3f',
+                        lime: '#d2ba9c',
+                        'lime-hover': '#c4a987',
+                        cream: '#f6f2eb',
+                        charcoal: '#342f20'
+                    },
+                    fontFamily: {
+                        heading: ['Montserrat', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-forest text-cream border-b border-cream/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center">
+                <img src="Logo-blanco.png" alt="FIERI - La fuerza de convertirte" width="180">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-xs font-heading font-bold uppercase tracking-wider">
+                <a href="index.html" class="text-cream/80 hover:text-lime transition-colors">Inicio</a>
+                <a href="agenda.html" class="text-lime border-b-2 border-lime pb-1">Agenda & Clases</a>
+                <a href="index.html"  class="text-cream/80 hover:text-lime transition-colors">Entrenadores</a>
+                <a href="admin.html" class="text-cream/80 hover:text-lime transition-colors">Admin</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div id="header-logged-out" class="flex items-center gap-2">
+                    <button type="button" onclick="openAuthModal('member', 'login')" class="px-4 py-2.5 rounded-xl text-xs font-heading font-bold text-cream hover:bg-cream/10 cursor-pointer">Ingresar</button>
+                    <button type="button" onclick="openAuthModal('member', 'register')" class="px-4 py-2.5 rounded-xl bg-lime hover:bg-lime-hover text-charcoal font-heading font-extrabold text-xs cursor-pointer">Afiliarme</button>
+                </div>
+
+                <div id="header-logged-in" class="hidden items-center gap-2.5">
+                    <button type="button" onclick="handleActiveBadgeClick()" class="flex items-center gap-2.5 bg-cream/10 hover:bg-cream/15 px-3.5 py-2 rounded-xl border border-cream/15 cursor-pointer">
+                        <div class="text-left">
+                            <p id="header-user-name" class="font-heading font-bold text-xs text-cream leading-tight">Usuario</p>
+                            <p id="header-user-role" class="text-[10px] text-lime font-semibold">Socio</p>
+                        </div>
+                        <span id="nav-badge-count" class="hidden px-2 py-0.5 rounded-full bg-lime text-charcoal font-heading font-black text-[10px]">0</span>
+                    </button>
+                    <button type="button" onclick="logoutSession()" class="p-2.5 rounded-xl bg-cream/10 hover:bg-red-500/20 text-cream text-xs font-bold cursor-pointer">Salir</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DE AGENDA -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="font-heading font-bold text-xs uppercase tracking-widest text-olive-mid">Reservá tu Cupo</span>
+                <h1 class="font-heading font-black text-3xl sm:text-4xl text-charcoal mt-1">Horarios de Entrenamiento</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="agenda-status-label" class="text-xs font-semibold text-charcoal/70 bg-white px-3.5 py-2 rounded-xl border border-charcoal/10">Iniciá sesión para reservar</span>
+                <button type="button" onclick="openBookingsDrawer()" class="px-4 py-2.5 rounded-xl bg-forest text-lime font-heading font-bold text-xs cursor-pointer">
+                    Mis Reservas
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros por Día y Fecha -->
+        <div id="day-filters" class="flex flex-wrap items-center gap-2.5 mb-5"></div>
+
+        <!-- Filtros por Categoría -->
+        <div class="flex flex-wrap items-center gap-2 mb-8">
+            <div id="category-filters" class="flex flex-wrap gap-2"></div>
+            <button type="button" id="clear-trainer-filter-btn" onclick="clearTrainerFilter()" class="hidden px-3.5 py-2 rounded-full bg-olive-mid text-cream font-heading font-bold text-xs cursor-pointer"></button>
+        </div>
+
+        <!-- Grid de Clases -->
+        <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
